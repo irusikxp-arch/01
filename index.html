@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌳 Моє дерево сильних сторін</title>
+    
+    <!-- Бібліотеки для PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 99%, #FECFEF 100%);
+            --secondary-gradient: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+            --success-gradient: linear-gradient(120deg, #d4fc79 0%, #96e6a1 100%);
+            --warning-gradient: linear-gradient(120deg, #f6d365 0%, #fda085 100%);
+            --purple-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            
+            --text-color: #2d3436;
+            --card-bg: #ffffff;
+            --border-radius: 20px;
+            --shadow: 0 10px 20px rgba(0,0,0,0.1);
+            --font-main: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-main);
+            background: #fdfbfb;
+            background-image: radial-gradient(#e0e0e0 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- ОСНОВНИЙ АРКУШ (Зона для PDF) --- */
+        .worksheet-paper {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 4px solid #fff;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 30px; /* Відступ для кнопок */
+        }
+
+        .worksheet-paper::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 10px;
+            background: linear-gradient(90deg, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1, #8fd3f4, #84fab0, #8fd3f4, #a18cd1, #fbc2eb, #fad0c4, #ff9a9e);
+            background-size: 200% auto;
+            animation: gradientMove 5s linear infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--secondary-gradient);
+            border-radius: var(--border-radius);
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        h1 { font-size: 2.5rem; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 15px; }
+        
+        h2 {
+            font-size: 1.5rem; margin-bottom: 20px; color: #fff; padding: 10px 20px;
+            border-radius: 50px; display: inline-flex; align-items: center; gap: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        #section-situation h2 { background: var(--warning-gradient); }
+        #section-research h2 { background: var(--success-gradient); color: #2d3436; text-shadow: none; }
+        #section-tree h2 { background: var(--purple-gradient); }
+        #section-think h2 { background: var(--primary-gradient); color: #2d3436; text-shadow: none;}
+        #section-practice h2 { background: linear-gradient(120deg, #89f7fe 0%, #66a6ff 100%); }
+        #section-reflection h2 { background: linear-gradient(120deg, #fddb92 0%, #d1fdff 100%); color: #2d3436; text-shadow: none;}
+
+        section {
+            margin-bottom: 40px; padding: 25px; background: #fff;
+            border-radius: var(--border-radius); border: 2px dashed #eee;
+        }
+
+        p { margin-bottom: 15px; font-size: 1.1rem; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; cursor: pointer; color: #555; }
+
+        input[type="text"], textarea {
+            width: 100%; padding: 15px; margin-bottom: 20px;
+            border: 2px solid #eee; border-radius: 15px; font-size: 1.1rem;
+            font-family: inherit; transition: all 0.3s; background: #fafafa;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none; border-color: #a18cd1; background: #fff;
+            box-shadow: 0 0 0 4px rgba(161, 140, 209, 0.2);
+        }
+
+        textarea { resize: vertical; min-height: 120px; }
+
+        .checkbox-group, .radio-group {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 25px;
+        }
+
+        .checkbox-item, .radio-item {
+            display: flex; align-items: center; gap: 12px; padding: 15px;
+            background: #fff; border: 2px solid #f0f0f0; border-radius: 15px;
+            cursor: pointer; transition: all 0.2s; font-size: 1.05rem;
+        }
+
+        .checkbox-item:hover, .radio-item:hover { border-color: #84fab0; background-color: #f0fff4; transform: scale(1.02); }
+        input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; cursor: pointer; accent-color: #ff9a9e; }
+
+        .counter-display {
+            font-size: 1.4rem; font-weight: bold; text-align: center; margin-top: 15px; padding: 15px;
+            background: var(--success-gradient); border-radius: 15px; color: #2d3436;
+            box-shadow: 0 4px 10px rgba(150, 230, 161, 0.4);
+        }
+
+        #tree-visualization {
+            background: #e8f5e9; padding: 30px; border-radius: 20px; min-height: 150px;
+            border: 4px dashed #81c784; text-align: center; position: relative;
+        }
+
+        #tree-leaves {
+            list-style: none; padding: 0; margin-top: 20px;
+            display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+        }
+
+        #tree-leaves li {
+            background: #fff; padding: 8px 16px; border-radius: 25px;
+            border: 2px solid #66bb6a; color: #2e7d32; font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); animation: popIn 0.3s ease-out;
+        }
+
+        @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        .table-container { overflow-x: auto; border-radius: 15px; border: 2px solid #eee; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; background: #fff; }
+        th, td { border-bottom: 1px solid #eee; padding: 15px; text-align: left; }
+        th { background: var(--secondary-gradient); color: #fff; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        td input { width: 100%; border: none; background: transparent; font-size: 1.1rem; font-family: inherit; }
+        td input:focus { outline: none; background: #fffde7; }
+
+        /* Кнопка додавання рядка всередині аркуша */
+        .btn-add-row {
+            background: var(--success-gradient); color: #2d3436; border: none; padding: 12px 25px;
+            border-radius: 50px; cursor: pointer; font-size: 1.1rem; font-weight: bold;
+            display: inline-flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 10px rgba(150, 230, 161, 0.4); transition: transform 0.2s;
+        }
+        .btn-add-row:hover { transform: scale(1.05); }
+
+        .btn-delete {
+            background: #ff7675; color: white; border: none; padding: 8px 12px;
+            border-radius: 50%; cursor: pointer; font-size: 1rem; transition: background 0.2s;
+        }
+        .btn-delete:hover { background: #d63031; }
+
+        .emoji-selector { display: flex; justify-content: center; gap: 30px; margin: 30px 0; flex-wrap: wrap; }
+        .emoji-btn {
+            font-size: 4rem; background: #fff; border: 4px solid #eee; border-radius: 50%;
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .emoji-btn:hover { transform: scale(1.3) rotate(10deg); border-color: #f6d365; }
+        .emoji-btn.selected {
+            border-color: #ff9a9e; background-color: #fff0f5; transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(255, 154, 158, 0.6);
+        }
+
+        /* --- ПАНЕЛЬ КЕРУВАННЯ (Завжди видима, не входить в PDF) --- */
+        .control-panel {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            bottom: 20px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border: 2px solid #fff;
+        }
+
+        .actions {
+            display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px; border: none; border-radius: 50px; font-size: 1.1rem;
+            cursor: pointer; font-weight: bold; font-family: inherit; transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 10px;
+            flex: 1; justify-content: center; min-width: 150px;
+        }
+
+        .btn-save { background: var(--purple-gradient); color: white; }
+        .btn-pdf { background: linear-gradient(120deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .btn-reset { background: #ffeaa7; color: #d35400; }
+
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+        .btn:active { transform: translateY(1px); }
+
+        .status-msg {
+            text-align: center; margin-top: 15px; font-size: 1.1rem; font-weight: bold; min-height: 25px;
+        }
+
+        /* --- Адаптивність --- */
+        @media (max-width: 600px) {
+            .worksheet-paper { padding: 20px; }
+            h1 { font-size: 1.8rem; }
+            h2 { font-size: 1.2rem; width: 100%; justify-content: center; }
+            .checkbox-group, .radio-group { grid-template-columns: 1fr; }
+            
+            table, thead, tbody, th, td, tr { display: block; }
+            thead tr { position: absolute; top: -9999px; left: -9999px; }
+            tr { margin-bottom: 20px; border: 2px solid #eee; border-radius: 15px; padding: 15px; background: #fff; }
+            td { border: none; border-bottom: 1px solid #f0f0f0; position: relative; padding-left: 50%; text-align: right; padding-top: 15px; padding-bottom: 15px; }
+            td:last-child { border-bottom: none; text-align: center; padding-left: 15px; }
+            td:before { content: attr(data-label); position: absolute; left: 15px; width: 45%; padding-right: 10px; white-space: nowrap; text-align: left; font-weight: bold; color: #888; top: 15px; }
+            
+            .emoji-btn { font-size: 3rem; }
+            .control-panel { bottom: 0; border-radius: 20px 20px 0 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ЗОНА АРКУША (Те, що піде в PDF) -->
+    <div class="worksheet-paper" id="printableArea">
+        <header>
+            <h1>🌳 Моє дерево сильних сторін ✨</h1>
+            <p>Робочий аркуш для саморефлексії (5 клас)</p>
+        </header>
+
+        <form id="worksheetForm">
+            <!-- Секція 1 -->
+            <section id="section-situation">
+                <h2>1. Життєва ситуація 🤔</h2>
+                <p style="background: #fff3e0; padding: 15px; border-radius: 15px; border-left: 5px solid #fda085;">
+                    У класі розпочинається новий навчальний проект. Учитель пропонує працювати в командах. Кожен учень має розповісти про себе та назвати свої сильні сторони, щоб команда могла розподілити обов'язки.
+                </p>
+                <label for="reflection-situation">💭 Поміркуй: Чому важливо знати свої сильні сторони?</label>
+                <textarea id="reflection-situation" placeholder="Напиши свою думку тут... ✍️"></textarea>
+            </section>
+
+            <!-- Секція 2 -->
+            <section id="section-research">
+                <h2>2. Досліджую себе 🔍</h2>
+                <p>✅ Завдання 1. Познач твердження, які підходять саме тобі.</p>
+                
+                <div class="checkbox-group" id="qualities-list">
+                    <label class="checkbox-item"><input type="checkbox" name="quality" value="люблю допомагати"> 🤝 Я люблю допомагати іншим</label>
+                    <label class="checkbox-item"><input type="checkbox" name="quality" value="люблю вчитися"> 📚 Я люблю навчатися нового</label>
+                    <label class="checkbox-item"><input type="checkbox" name="quality" value="відповідальний"> ⭐ Я відповідальний(а)</label>
+                    <label class="checkbox-item"><input type="checkbox" name="quality" value="наполегливий"> 💪 Я наполегливий(а)</label>
+                    <label class="checkbox-item"><input type="checkbox" name="quality" value="уважний"> 👀 Я уважний(а)</label>
+                    <label class="checkbox-item"><input type="checkbox" name="quality" value="вмію слухати"> 👂 Я вмію слухати</label>
+                    <label class="checkbox-item"><input type="checkbox" name="quality" value="творчий"> 🎨 Я творчий(а)</label>
+                    <label class="checkbox-item"><input type="checkbox" name="quality" value="охайний"> ✨ Я охайний(а)</label>
+                    <label class="checkbox-item"><input type="checkbox" name="quality" value="чесний"> ⚖️ Я чесний(а)</label>
+                    <label class="checkbox-item"><input type="checkbox" name="quality" value="ввічливий"> 🙏 Я ввічливий(а)</label>
+                    <label class="checkbox-item"><input type="checkbox" name="quality" value="працюю в команді"> 👥 Я добре працюю в команді</label>
+                    <label class="checkbox-item"><input type="checkbox" name="quality" value="сміливий"> 🦁 Я сміливий(а)</label>
+                </div>
+
+                <div class="counter-display">
+                    🌟 Обрано сильних сторін: <span id="quality-count">0</span>
+                </div>
+
+                <div style="margin-top: 25px;">
+                    <p>✏️ Завдання 2. Допиши ще три свої сильні сторони.</p>
+                    <input type="text" id="custom-quality-1" placeholder="Моя сильна сторона 1... 💎">
+                    <input type="text" id="custom-quality-2" placeholder="Моя сильна сторона 2... 💎">
+                    <input type="text" id="custom-quality-3" placeholder="Моя сильна сторона 3... 💎">
+                </div>
+            </section>
+
+            <!-- Секція 3 -->
+            <section id="section-tree">
+                <h2>3. Моє дерево сильних сторін 🌳</h2>
+                <p>🍃 <strong>Інструкція:</strong> Уявіть, що ваші якості — це листя дерева.</p>
+                <div id="tree-visualization">
+                    <p style="color: #2e7d32; font-weight: bold; font-size: 1.2rem;">🌿 Ваше листя з'явиться тут автоматично 🌿</p>
+                    <ul id="tree-leaves"></ul>
+                </div>
+                
+                <div style="margin-top: 25px;">
+                    <label for="tree-name">🪵 На стовбурі напиши своє ім'я:</label>
+                    <input type="text" id="tree-name" placeholder="Твоє ім'я... 👤">
+                    
+                    <label for="tree-roots">🌱 На корінні запиши людей або події, які допомагають тобі:</label>
+                    <textarea id="tree-roots" placeholder="Наприклад: мама, тато, вчителі... ❤️"></textarea>
+                </div>
+            </section>
+
+            <!-- Секція 4 -->
+            <section id="section-think">
+                <h2>4. Міркую 💡</h2>
+                <p style="background: #fce4ec; padding: 15px; border-radius: 15px; border-left: 5px solid #ff9a9e;">
+                    🎨 <strong>Ситуація:</strong> Оленка добре малює, але соромиться показувати свої роботи. Яку сильну сторону їй варто розвивати?
+                </p>
+                
+                <div class="radio-group">
+                    <label class="radio-item"><input type="radio" name="olenka-choice" value="Наполегливість"> 🔥 Наполегливість</label>
+                    <label class="radio-item"><input type="radio" name="olenka-choice" value="Упевненість у собі"> 🦸‍♀️ Упевненість у собі</label>
+                    <label class="radio-item"><input type="radio" name="olenka-choice" value="Швидкість"> ⚡ Швидкість</label>
+                    <label class="radio-item"><input type="radio" name="olenka-choice" value="Обережність"> 🛡️ Обережність</label>
+                </div>
+
+                <label for="olenka-explanation">🗣️ Поясни свою відповідь:</label>
+                <textarea id="olenka-explanation" placeholder="Чому ти так вважаєш? 🤔"></textarea>
+            </section>
+
+            <!-- Секція 5 -->
+            <section id="section-practice">
+                <h2>5. Практична робота 🛠️</h2>
+                <p>Мої сильні сторони допомагають мені...</p>
+                
+                <div class="table-container">
+                    <table id="practice-table">
+                        <thead>
+                            <tr>
+                                <th>Моя сильна сторона 💪</th>
+                                <th>Де вона допомагає мені? 🌍</th>
+                                <th class="col-action">Дія 🎬</th>
+                            </tr>
+                        </thead>
+                        <tbody id="practice-tbody"></tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn-add-row" id="add-row-btn">➕ Додати рядок</button>
+
+                <div style="margin-top: 35px; background: #f3e5f5; padding: 20px; border-radius: 15px;">
+                    <h3 style="margin-bottom: 15px; color: #7b1fa2;">📝 Міні-завдання.</h3>
+                    <label for="mini-proud">⭐ Я пишаюся собою, тому що...</label>
+                    <input type="text" id="mini-proud">
+                    <label for="mini-best">🙂 Найкраще у мене виходить...</label>
+                    <input type="text" id="mini-best">
+                    <label for="mini-learn">🌱 Я хочу навчитися...</label>
+                    <input type="text" id="mini-learn">
+                </div>
+            </section>
+
+            <!-- Секція 6 -->
+            <section id="section-reflection">
+                <h2>6. Рефлексія 🧘</h2>
+                <p>Обери смайлик, який описує твій стан:</p>
+                <div class="emoji-selector">
+                    <button type="button" class="emoji-btn" data-value="happy">😊</button>
+                    <button type="button" class="emoji-btn" data-value="neutral">😐</button>
+                    <button type="button" class="emoji-btn" data-value="sad">😔</button>
+                </div>
+                <input type="hidden" id="reflection-emoji" value="">
+
+                <label for="reflection-achievement">🏆 Моє маленьке досягнення сьогодні:</label>
+                <input type="text" id="reflection-achievement" placeholder="Що тобі вдалося зробити? 🎉">
+                <label for="reflection-understanding">💡 Після цього уроку я зрозумів(ла), що...</label>
+                <textarea id="reflection-understanding" placeholder="Твої висновки... 📝"></textarea>
+            </section>
+        </form>
+    </div>
+
+    <!-- ПАНЕЛЬ КЕРУВАННЯ (Завжди видима, НЕ входить в PDF) -->
+    <div class="control-panel">
+        <div class="actions">
+            <button type="button" class="btn btn-save" id="save-btn">💾 Зберегти чернетку</button>
+            <button type="button" class="btn btn-pdf" id="pdf-btn">📄 Зберегти як PDF</button>
+            <button type="button" class="btn btn-reset" id="reset-btn">🗑️ Очистити все</button>
+        </div>
+        <div class="status-msg" id="status-msg"></div>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const STORAGE_KEY = 'treeOfWorksheetData_v4_fixed';
+        const form = document.getElementById('worksheetForm');
+        const statusMsg = document.getElementById('status-msg');
+        const printableArea = document.getElementById('printableArea');
+        
+        const checkboxes = document.querySelectorAll('input[name="quality"]');
+        const countDisplay = document.getElementById('quality-count');
+        const treeLeavesList = document.getElementById('tree-leaves');
+        const practiceTbody = document.getElementById('practice-tbody');
+        const addRowBtn = document.getElementById('add-row-btn');
+        const emojiBtns = document.querySelectorAll('.emoji-btn');
+        const emojiInput = document.getElementById('reflection-emoji');
+
+        // --- PDF Логіка ---
+        async function generatePDF() {
+            showStatus('⏳ Створюю красивий PDF...');
+            
+            // Тимчасово ховаємо колонку з кнопками видалення в таблиці
+            const actionCols = document.querySelectorAll('.col-action');
+            const deleteBtns = document.querySelectorAll('.btn-delete');
+            const addRowBtnLocal = document.getElementById('add-row-btn');
+
+            actionCols.forEach(el => el.style.display = 'none');
+            deleteBtns.forEach(el => el.style.display = 'none');
+            addRowBtnLocal.style.display = 'none';
+
+            // Прибираємо рамки інпутів для чистого вигляду
+            const inputs = document.querySelectorAll('input[type="text"], textarea');
+            const originalStyles = [];
+            inputs.forEach(input => {
+                originalStyles.push({
+                    border: input.style.border,
+                    background: input.style.background,
+                    boxShadow: input.style.boxShadow,
+                    padding: input.style.padding
+                });
+                input.style.border = 'none';
+                input.style.background = 'transparent';
+                input.style.boxShadow = 'none';
+                input.style.padding = '5px 0';
+            });
+
+            try {
+                const canvas = await html2canvas(printableArea, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff'
+                });
+
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdfWidth = 210; 
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                
+                const doc = new jsPDF('p', 'mm', 'a4');
+                let heightLeft = pdfHeight;
+                let position = 0;
+                
+                doc.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+                heightLeft -= 297;
+                
+                while (heightLeft >= 0) {
+                    position = heightLeft - pdfHeight;
+                    doc.addPage();
+                    doc.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+                    heightLeft -= 297;
+                }
+
+                const studentName = document.getElementById('tree-name').value || 'Учень';
+                doc.save(`Дерево_сил_${studentName}.pdf`);
+                showStatus('✅ PDF готовий! Файл завантажено. 📄');
+
+            } catch (error) {
+                console.error(error);
+                showStatus('❌ Помилка при створенні PDF.', true);
+            } finally {
+                // Повертаємо все назад
+                actionCols.forEach(el => el.style.display = '');
+                deleteBtns.forEach(el => el.style.display = '');
+                addRowBtnLocal.style.display = 'inline-flex';
+                
+                inputs.forEach((input, index) => {
+                    input.style.border = originalStyles[index].border;
+                    input.style.background = originalStyles[index].background;
+                    input.style.boxShadow = originalStyles[index].boxShadow;
+                    input.style.padding = originalStyles[index].padding || '15px';
+                });
+            }
+        }
+
+        // --- Основна логіка ---
+        function showStatus(message, isError = false) {
+            statusMsg.textContent = message;
+            statusMsg.style.color = isError ? '#d63031' : '#00b894';
+            setTimeout(() => { statusMsg.textContent = ''; }, 4000);
+        }
+
+        function getFormData() {
+            const data = { texts: {}, checkboxes: [], radio: null, tableRows: [], emoji: '' };
+            form.querySelectorAll('input[type="text"], textarea').forEach(input => { if (input.id) data.texts[input.id] = input.value; });
+            checkboxes.forEach(cb => { if (cb.checked) data.checkboxes.push(cb.value); });
+            const selectedRadio = form.querySelector('input[name="olenka-choice"]:checked');
+            if (selectedRadio) data.radio = selectedRadio.value;
+            
+            practiceTbody.querySelectorAll('tr').forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                if (inputs.length >= 2) data.tableRows.push({ col1: inputs[0].value, col2: inputs[1].value });
+            });
+            data.emoji = emojiInput.value;
+            return data;
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(getFormData()));
+                showStatus('✅ Чернетку збережено! 🌟');
+            } catch (e) { showStatus('❌ Помилка збереження.', true); }
+        }
+
+        function loadData() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (!stored) return;
+            try {
+                const data = JSON.parse(stored);
+                if (data.texts) Object.entries(data.texts).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.value = value; });
+                if (data.checkboxes) checkboxes.forEach(cb => { cb.checked = data.checkboxes.includes(cb.value); });
+                if (data.radio) { const r = form.querySelector(`input[name="olenka-choice"][value="${data.radio}"]`); if (r) r.checked = true; }
+                if (data.tableRows && data.tableRows.length > 0) {
+                    practiceTbody.innerHTML = '';
+                    data.tableRows.forEach(row => addTableRow(row.col1, row.col2));
+                } else if (practiceTbody.children.length === 0) addTableRow();
+                
+                if (data.emoji) {
+                    emojiInput.value = data.emoji;
+                    emojiBtns.forEach(btn => btn.classList.toggle('selected', btn.dataset.value === data.emoji));
+                }
+                updateCounterAndTree();
+            } catch (e) { console.error(e); }
+        }
+
+        function updateCounterAndTree() {
+            const checked = document.querySelectorAll('input[name="quality"]:checked').length;
+            countDisplay.textContent = checked;
+            treeLeavesList.innerHTML = '';
+            
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    const li = document.createElement('li');
+                    let emoji = '🍃';
+                    if(cb.value.includes('допомагати')) emoji = '🤝';
+                    else if(cb.value.includes('вчитися')) emoji = '📚';
+                    else if(cb.value.includes('творчий')) emoji = '🎨';
+                    else if(cb.value.includes('сміливий')) emoji = '🦁';
+                    else if(cb.value.includes('чесний')) emoji = '⚖️';
+                    li.textContent = emoji + ' ' + cb.value;
+                    treeLeavesList.appendChild(li);
+                }
+            });
+            if (checked === 0) treeLeavesList.innerHTML = '<li style="color:#888; font-style:italic; border:none; background:transparent;">Оберіть якості вище... 👆</li>';
+        }
+
+        function addTableRow(val1 = '', val2 = '') {
+            const tr = document.createElement('tr');
+            
+            const td1 = document.createElement('td');
+            td1.setAttribute('data-label', 'Моя сильна сторона 💪');
+            const i1 = document.createElement('input'); i1.type='text'; i1.value=val1; i1.placeholder='Наприклад: Вміння слухати 👂';
+            i1.addEventListener('input', debounce(saveData, 1000));
+            td1.appendChild(i1);
+
+            const td2 = document.createElement('td');
+            td2.setAttribute('data-label', 'Де допомагає? 🌍');
+            const i2 = document.createElement('input'); i2.type='text'; i2.value=val2; i2.placeholder='Наприклад: У дружбі 🤝';
+            i2.addEventListener('input', debounce(saveData, 1000));
+            td2.appendChild(i2);
+
+            const td3 = document.createElement('td');
+            td3.className = 'col-action';
+            td3.style.textAlign = 'center';
+            const del = document.createElement('button');
+            del.type='button'; del.className='btn-delete'; del.innerHTML='🗑️';
+            del.onclick = () => { if(practiceTbody.children.length > 1) { tr.remove(); saveData(); } else alert('Потрібен хоча б 1 рядок'); };
+            td3.appendChild(del);
+
+            tr.append(td1, td2, td3);
+            practiceTbody.appendChild(tr);
+        }
+
+        function debounce(func, wait) { let t; return (...args) => { clearTimeout(t); t = setTimeout(() => func(...args), wait); }; }
+
+        // Listeners
+        checkboxes.forEach(cb => cb.addEventListener('change', () => { updateCounterAndTree(); saveData(); }));
+        form.querySelectorAll('input[type="text"], textarea').forEach(i => i.addEventListener('input', debounce(saveData, 1000)));
+        form.querySelectorAll('input[name="olenka-choice"]').forEach(r => r.addEventListener('change', saveData));
+        addRowBtn.addEventListener('click', () => { addTableRow(); saveData(); });
+        
+        emojiBtns.forEach(btn => btn.addEventListener('click', () => {
+            emojiBtns.forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            emojiInput.value = btn.dataset.value;
+            saveData();
+        }));
+
+        document.getElementById('save-btn').addEventListener('click', saveData);
+        document.getElementById('pdf-btn').addEventListener('click', generatePDF);
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            if (confirm('Очистити всі дані? 🧹')) {
+                localStorage.removeItem(STORAGE_KEY);
+                form.reset();
+                practiceTbody.innerHTML = '';
+                addTableRow();
+                updateCounterAndTree();
+                emojiBtns.forEach(b => b.classList.remove('selected'));
+                emojiInput.value = '';
+                showStatus('🗑️ Дані очищено.');
+            }
+        });
+
+        if (practiceTbody.children.length === 0) addTableRow();
+        loadData();
+        updateCounterAndTree();
+    });
+</script>
+
+</body>
+</html>
